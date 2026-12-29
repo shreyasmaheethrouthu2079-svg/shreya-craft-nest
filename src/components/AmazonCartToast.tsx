@@ -7,6 +7,7 @@ import { CheckCircle2, X, ShoppingBag, ArrowRight } from "lucide-react";
 
 export function AmazonCartToast() {
   const {
+    isOpen,
     showAddedToast,
     lastAddedItem,
     dismissToast,
@@ -15,12 +16,12 @@ export function AmazonCartToast() {
     totalSavings,
   } = useCart();
 
-  if (!showAddedToast || !lastAddedItem) return null;
+  if (isOpen || !showAddedToast || !lastAddedItem) return null;
 
   return (
     <aside
       aria-label="Item added to cart notification"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:top-24 sm:bottom-auto z-50 max-w-md w-full sm:w-[410px] bg-white rounded-2xl border-2 border-emerald-600/30 shadow-2xl p-4 sm:p-5 transition-all animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-top-4 duration-300"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:top-24 sm:bottom-auto z-40 max-w-md w-full sm:w-[410px] bg-white rounded-2xl border-2 border-emerald-600/30 shadow-2xl p-4 sm:p-5 transition-all animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-top-4 duration-300"
     >
       {/* Top row: Success indicator & dismiss */}
       <div className="flex items-center justify-between pb-3 border-b border-stone-100">

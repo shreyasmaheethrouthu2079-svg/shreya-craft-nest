@@ -28,6 +28,7 @@ interface CartContextType {
   subtotal: number;
   totalOriginalPrice: number;
   totalSavings: number;
+  isLoaded: boolean;
   lastAddedItem: AddedToastData | null;
   showAddedToast: boolean;
   dismissToast: () => void;
@@ -48,7 +49,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const savedCart = localStorage.getItem("shreya_crafts_cart");
       if (savedCart) {
-        setCart(JSON.parse(savedCart));
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) {
+          const validItems = parsed.filter(
+            (item): item is CartItem =>
+              item &&
+              typeof item === "object" &&
+              item.product &&
+              typeof item.product.id === "string" &&
+              typeof item.product.price === "number" &&
+              typeof item.quantity === "number" &&
+              item.quantity > 0
+          );
+          setCart(validItems);
+        }
       }
     } catch (e) {
       console.error("Failed to load cart from localStorage", e);
@@ -80,9 +94,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isOpen]);
 
-  const openCart = () => setIsOpen(true);
+  const openCart = () => {
+    dismissToast();
+    setIsOpen(true);
+  };
   const closeCart = () => setIsOpen(false);
-  const toggleCart = () => setIsOpen((prev) => !prev);
+  const toggleCart = () => {
+    setIsOpen((prev) => {
+      if (!prev) dismissToast();
+      return !prev;
+    });
+  };
 
   const dismissToast = () => {
     setShowAddedToast(false);
@@ -114,19 +136,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    // Set Amazon-style "Added to Cart" toast notification
-    setLastAddedItem({ product, quantity });
-    setShowAddedToast(true);
-
-    if (toastTimeoutRef.current) {
-      clearTimeout(toastTimeoutRef.current);
-    }
-    toastTimeoutRef.current = setTimeout(() => {
-      setShowAddedToast(false);
-    }, 4500);
-
     if (options.openDrawer) {
+      dismissToast();
       setIsOpen(true);
+    } else if (!isOpen) {
+      // Set Amazon-style "Added to Cart" toast notification only when drawer is closed
+      setLastAddedItem({ product, quantity });
+      setShowAddedToast(true);
+
+      if (toastTimeoutRef.current) {
+        clearTimeout(toastTimeoutRef.current);
+      }
+      toastTimeoutRef.current = setTimeout(() => {
+        setShowAddedToast(false);
+      }, 4500);
     }
   };
 
@@ -188,6 +211,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         subtotal,
         totalOriginalPrice,
         totalSavings,
+        isLoaded,
         lastAddedItem,
         showAddedToast,
         dismissToast,

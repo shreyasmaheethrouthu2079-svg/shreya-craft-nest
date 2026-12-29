@@ -45,7 +45,7 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const rawProductId = searchParams.get("productId");
-  const { cart, clearCart } = useCart();
+  const { cart, clearCart, isLoaded } = useCart();
 
   const [singleProduct, setSingleProduct] = useState<Product | undefined>(() => {
     if (rawProductId) {
@@ -106,6 +106,11 @@ function CheckoutContent() {
   const checkoutItems: CartItem[] = singleProduct
     ? [{ product: singleProduct, quantity: 1 }]
     : cart;
+
+  const totalCheckoutItems = checkoutItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   const itemsSubtotal = checkoutItems.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
@@ -231,8 +236,10 @@ function CheckoutContent() {
         // ignore
       }
 
-      // Clear the cart upon successful order
-      clearCart();
+      // Clear the cart only when checking out the full cart (not single-item "Order Now")
+      if (!singleProduct) {
+        clearCart();
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
       setErrorMsg(
@@ -354,6 +361,22 @@ function CheckoutContent() {
               <span>Print Receipt</span>
             </button>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ========================================================
+  // HYDRATION GUARD (WAIT FOR LOCALSTORAGE CART)
+  // ========================================================
+  if (!singleProduct && !isLoaded) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-amber-700 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-semibold text-stone-600">
+            Loading your cart...
+          </p>
         </div>
       </div>
     );
@@ -613,7 +636,7 @@ function CheckoutContent() {
                 Order Summary
               </h2>
               <span className="text-xs text-stone-500 font-medium">
-                {checkoutItems.length} {checkoutItems.length === 1 ? "item" : "items"}
+                {totalCheckoutItems} {totalCheckoutItems === 1 ? "item" : "items"}
               </span>
             </div>
 

@@ -164,17 +164,15 @@ export function ProductCard({ product }: ProductCardProps) {
                 <button
                   type="button"
                   onClick={openCart}
-                  className="flex items-center gap-1 text-xs font-bold text-emerald-950 hover:underline cursor-pointer px-1"
+                  className="flex-1 text-center text-sm font-bold text-emerald-950 hover:underline cursor-pointer px-1 select-none"
                   title="Open Cart"
+                  aria-label={`${cartQuantity} in Cart, click to view cart`}
                 >
-                  <span>{cartQuantity} in Cart</span>
+                  {cartQuantity}
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    updateQuantity(product.id, cartQuantity + 1);
-                    openCart();
-                  }}
+                  onClick={() => updateQuantity(product.id, cartQuantity + 1)}
                   className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-emerald-100 text-emerald-800 transition-colors cursor-pointer"
                   title="Increase quantity"
                   aria-label="Increase quantity"

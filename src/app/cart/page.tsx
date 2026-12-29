@@ -37,6 +37,7 @@ export default function CartPage() {
     totalItems,
     totalOriginalPrice,
     totalSavings,
+    isLoaded,
   } = useCart();
   const { t } = useLanguage();
 
@@ -63,7 +64,16 @@ export default function CartPage() {
           <span className="text-stone-800 font-semibold">{t("cart.title")}</span>
         </div>
 
-        {cart.length === 0 ? (
+        {!isLoaded ? (
+          <div className="min-h-[40vh] flex items-center justify-center">
+            <div className="text-center space-y-3">
+              <div className="w-10 h-10 border-4 border-amber-700 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-sm font-semibold text-stone-600">
+                Loading your shopping cart...
+              </p>
+            </div>
+          </div>
+        ) : cart.length === 0 ? (
           /* EMPTY CART VIEW WITH DIRECT ADD TO CART SHOWCASE */
           <div className="space-y-10 my-4">
             {/* Helpful Top Banner */}

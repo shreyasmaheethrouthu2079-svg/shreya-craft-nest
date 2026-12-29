@@ -389,7 +389,7 @@ export function Navbar() {
           >
             <div className="relative flex items-center justify-center">
               <ShoppingCart className="w-6 h-6 text-stone-800 group-hover:text-amber-800 transition-colors" />
-              <span className="absolute left-[9px] top-[-3px] text-amber-800 font-black text-xs font-sans select-none">
+              <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-800 text-white font-bold text-[10px] leading-none font-sans flex items-center justify-center shadow-xs select-none">
                 {totalItems}
               </span>
             </div>
